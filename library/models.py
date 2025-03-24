@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
+from datetime import timedelta
 
 class Author(models.Model):
     first_name = models.CharField(max_length=100)
@@ -30,6 +32,9 @@ class Book(models.Model):
 class Member(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     membership_date = models.DateField(auto_now_add=True)
+    email = models.EmailField(max_length=250)
+    username = models.CharField(max_length=25)
+
     # Add more fields if necessary
 
     def __str__(self):
@@ -41,6 +46,13 @@ class Loan(models.Model):
     loan_date = models.DateField(auto_now_add=True)
     return_date = models.DateField(null=True, blank=True)
     is_returned = models.BooleanField(default=False)
+
+    def save(self, *args, **kwargs):
+        # due_date field with a default value set to 14 days from the loan_date.
+        loan_date = self.loan_date or timezone.now().date()
+        if not self.due_date:
+            self.due_date = loan_date + timedelta(days=14) #we can set this as a variable
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.book.title} loaned to {self.member.user.username}"
