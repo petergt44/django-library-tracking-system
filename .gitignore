@@ -101,3 +101,11 @@ dmypy.json
 *.bak
 *.tmp
 *.temp
+
+# Ignore all Git-related files
+.git
+.gitignore
+.gitmodules
+.gitattributes
+.gitkeep
+.gitconfig
