@@ -11,7 +11,7 @@ class AuthorViewSet(viewsets.ModelViewSet):
     serializer_class = AuthorSerializer
 
 class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.all()
+    queryset = Book.objects.select_related("author").all()
     serializer_class = BookSerializer
 
     @action(detail=True, methods=['post'])
@@ -49,6 +49,30 @@ class MemberViewSet(viewsets.ModelViewSet):
     queryset = Member.objects.all()
     serializer_class = MemberSerializer
 
+    @action(detail=False, methods=["get"], url_path="top-active")
+    def top_active_members(self, request):
+        top_members = Member.objects.annotate(
+            active_loans=Count("loans", filter=Q(loans__is_returned=False))
+        ).order_by("-active_loans")[:5]
+        serializer = self.get_serializer(top_members, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 class LoanViewSet(viewsets.ModelViewSet):
     queryset = Loan.objects.all()
     serializer_class = LoanSerializer
+
+    @action(detail=True, methods=["post"])
+    def extend_due_date(self, request, pk=None):
+        loan = self.get_object()
+        if loan.due_date < timezone.now().date():
+            return Response({"error": "Loan is already overdue."}, status=status.HTTP_400_BAD_REQUEST)
+        additional_days = request.data.get("additional_days")
+        try:
+            additional_days = int(additional_days)
+            if additional_days < 1:
+                raise ValueError
+        except (ValueError, TypeError):
+            return Response({"error": "Invalid or missing 'additional_days'."}, status=status.HTTP_400_BAD_REQUEST)
+        loan.due_date += timedelta(days=additional_days)
+        loan.save()
+        return Response(LoanSerializer(loan).data, status=status.HTTP_200_OK)
