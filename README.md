@@ -22,32 +22,11 @@ This application enables **library tracking** by allowing users to manage author
 
 ### 1️⃣ **Clone the Repository**
 ```sh
-git clone https://gitlab.com/search-atlas-interviews/django-library-tracking-system
+git clone https://github.com/petergt44/django-library-tracking-system.git
 cd django-library-tracking-system
 ```
 
-### 2️⃣ **Configure Your Git Remote**
-To work with your own repository, you need to replace the default remote with one you control. We recommend using **GitHub** for this, it's free.
-
-#### 🏗 **Create an Empty Public Repository on GitHub**
-1. Go to [GitHub](https://github.com/) and sign in.
-2. Click on the **+** in the top-right corner and select **New repository**.
-3. Enter a repository name (e.g., `django-library-tracking-system`).
-4. Choose **Public**.
-5. **Do not** initialize with a README, `.gitignore`, or license.
-6. Click **Create repository**.
-7. Copy the repository URL (it should look like `https://github.com/your-username/your-repo.git`).
-
-#### 🔧 **Replace the Default Git Remote**
-Run the following commands to rename the existing remote and add your newly created repository:
-
-```sh
-git remote rename origin upstream
-git remote add origin [YOUR_GITHUB_REPOSITORY_URL]
-git push -u origin main
-```
-
-### 3️⃣ **Create a `.env` File**
+### 2️⃣ **Create a `.env` File**
 Create a `.env` file in the root directory to store environment variables:
 ```sh
 touch .env
@@ -65,7 +44,7 @@ DEFAULT_FROM_EMAIL=admin@library.com
 ```
 > **Note:** Replace `your-secret-key` with a secure key. Ensure that `.env` is included in `.gitignore`.
 
-### 4️⃣ **Build and Run Docker Containers**
+### 3️⃣ **Build and Run Docker Containers**
 ```sh
 docker-compose build
 docker-compose up
@@ -75,7 +54,7 @@ This command will:
 - Build and run the Django application (`web`).
 - Run the Celery worker (`celery`).
 
-### 5️⃣ **Initialize the Django Project**
+### 4️⃣ **Initialize the Django Project**
 Apply migrations and create a superuser:
 ```sh
 docker-compose run web python manage.py makemigrations
@@ -84,7 +63,7 @@ docker-compose run web python manage.py createsuperuser
 ```
 Follow the prompts to create a superuser account.
 
-### 6️⃣ **Start the Application**
+### 5️⃣ **Start the Application**
 ```sh
 docker-compose up
 ```
@@ -145,8 +124,57 @@ django-library-tracking-system/
 
 ---
 
-## 🎯 **License**
+## 🧪 **Testing**
+
+Run tests using Docker:
+```sh
+docker-compose run web python manage.py test
+```
+
+## 📝 **Development**
+
+### Running Migrations
+```sh
+docker-compose run web python manage.py makemigrations
+docker-compose run web python manage.py migrate
+```
+
+### Creating Superuser
+```sh
+docker-compose run web python manage.py createsuperuser
+```
+
+### Accessing Django Shell
+```sh
+docker-compose run web python manage.py shell
+```
+
+## 🚀 **Deployment**
+
+For production deployment:
+1. Update `ALLOWED_HOSTS` in `library_system/settings.py`
+2. Set `DEBUG=False` in your `.env` file
+3. Use a production-ready database (not SQLite)
+4. Configure proper security settings
+5. Set up SSL/TLS certificates
+6. Use environment variables for all sensitive data
+
+## 🤝 **Contributing**
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 **License**
+
 This project is licensed under the **MIT License**.
+
+## 👤 **Author**
+
+**Peter Gakungu**
+- GitHub: [@petergt44](https://github.com/petergt44)
 
 ---
 
